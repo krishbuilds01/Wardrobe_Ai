@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "./App.css";
 
 function App() {
@@ -29,7 +29,7 @@ function App() {
   const [authErr, setAuthErr] = useState("");
   const [authForm, setAuthForm] = useState({ email: "", password: "" });
 
-  const fetchMe = async () => {
+  const fetchMe = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE}/api/auth/me`, {
         credentials: "include",
@@ -40,7 +40,7 @@ function App() {
       console.error("me error:", e);
       setMe(null);
     }
-  };
+  }, [API_BASE]);
 
   const submitAuth = async (e) => {
     e.preventDefault();
@@ -86,7 +86,7 @@ function App() {
 
   useEffect(() => {
     fetchMe();
-  }, []);
+  }, [fetchMe]);
 
   const [outfits, setOutfits] = useState([]);
   const [stylist, setStylist] = useState(null);
@@ -122,7 +122,7 @@ function App() {
     return "var(--text-secondary)";
   };
 
-  const fetchCloset = async () => {
+  const fetchCloset = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE}/api/clothes`, { credentials: "include" });
       if (res.status === 401) {
@@ -134,11 +134,11 @@ function App() {
     } catch (e) {
       console.error("Fetch closet error:", e);
     }
-  };
+  }, [API_BASE]);
 
   useEffect(() => {
     if (me) fetchCloset();
-  }, [me]);
+  }, [me, fetchCloset]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -532,10 +532,10 @@ function App() {
         <div className="App">
           <div className="glass-card holographic scanlines fade-in" style={{ maxWidth: 520, margin: "50px auto" }}>
             <h1 className="neon-text" style={{ fontSize: "2.5rem", marginBottom: 10 }}>
-              WARDROBE AI
+              Wardrobe AI
             </h1>
             <p className="glow-text" style={{ marginBottom: 30, fontSize: "1.1rem" }}>
-              Futuristic Stylist • Real Weather
+              Your closet, styled for the weather and the occasion.
             </p>
 
             <div style={{ display: "flex", gap: 10, marginBottom: 20 }}>
@@ -577,7 +577,7 @@ function App() {
               )}
 
               <button className="neon-button purple" type="submit" disabled={authLoading}>
-                {authLoading ? "Processing..." : authMode === "signup" ? "Create Account" : "Login"}
+                {authLoading ? "Please wait..." : authMode === "signup" ? "Create Account" : "Login"}
               </button>
             </form>
           </div>
@@ -596,7 +596,7 @@ function App() {
           <div className="neon-border-inner" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
               <h2 className="neon-text" style={{ margin: 0, fontSize: "1.5rem" }}>
-                WARDROBE AI
+                Wardrobe AI
               </h2>
               <p style={{ margin: "5px 0 0 0", color: "var(--text-secondary)" }}>{me.email}</p>
             </div>

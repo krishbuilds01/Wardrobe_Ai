@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser");
 const clothesRoutes = require("./routes/clothes.routes");
 const outfitRoutes = require("./routes/outfit.routes");
 const authRoutes = require("./routes/auth.routes");
+const connectDB = require("./config/db");
 
 const app = express();
 
@@ -19,10 +20,7 @@ app.use(
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps, curl, or same-origin requests)
       if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin) || origin.endsWith(".vercel.app")) {
-        return callback(null, true);
-      }
-      return callback(null, true);
+      return callback(null, allowedOrigins.includes(origin));
     },
     credentials: true,
   })
@@ -31,6 +29,10 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+app.use("/api", async (_req, res, next) => {
+  try { await connectDB(); next(); }
+  catch (e) { console.error("Database unavailable:", e.message); res.status(503).json({ error: "Database unavailable" }); }
+});
 app.use("/api/auth", authRoutes);
 
 app.get("/health", (req, res) => {

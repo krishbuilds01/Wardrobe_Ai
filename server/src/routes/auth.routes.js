@@ -6,8 +6,8 @@ const User = require("../models/User");
 const router = express.Router();
 
 function setAuthCookie(res, userId) {
-    const secret = process.env.JWT_SECRET || "fallback_secret_for_local_testing_12345";
-    const token = jwt.sign({ userId }, secret, { expiresIn: "7d" });
+    if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is not defined");
+    const token = jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
     res.cookie("token", token, {
         httpOnly: true,
@@ -79,8 +79,8 @@ router.get("/me", async (req, res) => {
         const token = req.cookies?.token;
         if (!token) return res.status(200).json(null);
 
-        const secret = process.env.JWT_SECRET || "fallback_secret_for_local_testing_12345";
-        const payload = jwt.verify(token, secret);
+        if (!process.env.JWT_SECRET) return res.status(200).json(null);
+        const payload = jwt.verify(token, process.env.JWT_SECRET);
         const user = await User.findById(payload.userId);
 
         if (!user) return res.status(200).json(null);

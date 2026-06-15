@@ -11,7 +11,7 @@ const COLOR_FAMILIES = {
   };
   
   function getColorFamily(color) {
-    color = color.toLowerCase();
+    color = String(color || "").toLowerCase();
     for (const [family, colors] of Object.entries(COLOR_FAMILIES)) {
       if (colors.includes(color)) return family;
     }

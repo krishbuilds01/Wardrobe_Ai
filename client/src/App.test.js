@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+test('renders Wardrobe AI login', async () => {
+  global.fetch = jest.fn(() => Promise.resolve({ json: () => Promise.resolve(null) }));
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(await screen.findByText(/wardrobe ai/i)).toBeInTheDocument();
 });

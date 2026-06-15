@@ -1,7 +1,5 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
 function clampWords(s, maxWords) {
   if (!s) return "";
@@ -24,6 +22,8 @@ function safeJsonParse(text) {
 }
 
 async function getStylistAdvice(outfits, context = {}) {
+  if (!process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not defined");
+  const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY).getGenerativeModel({ model: "gemini-2.5-flash" });
   const { occasion = "casual", weather = null } = context;
   const city = weather?.city || context.city || "Unknown";
   const temp = typeof weather?.temp === "number" ? weather.temp : null;

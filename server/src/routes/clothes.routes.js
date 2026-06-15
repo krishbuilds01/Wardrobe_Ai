@@ -53,7 +53,7 @@ router.post(
         const visionResponse = await axios.post(visionUrl, {
           image_url: imageUrl, // ai-service expects this
           imageUrl,            // keep for compatibility
-        });
+        }, { timeout: 15000 });
         aiData = visionResponse.data;
       } catch (e) {
         console.error("Vision service failed:", e?.message);
@@ -136,10 +136,18 @@ router.patch("/:id", authRequired, async (req, res) => {
       return res.status(404).json({ error: "Item not found or unauthorized" });
     }
 
-    if (category) item.category = category;
-    if (color) item.color = color;
-    if (style) item.style = style;
-    if (season) item.season = season;
+    const allowedMains = ["top", "bottom", "footwear", "outerwear", "accessory"];
+    if (category) {
+      if (!allowedMains.includes(category.main) || !String(category.sub || "").trim())
+        return res.status(400).json({ error: "Invalid category" });
+      item.category = { main: category.main, sub: String(category.sub).trim().toLowerCase() };
+    }
+    for (const [key, value] of [["color", color], ["style", style], ["season", season]]) {
+      if (value !== undefined) {
+        if (!Array.isArray(value)) return res.status(400).json({ error: `${key} must be an array` });
+        item[key] = value.map(String);
+      }
+    }
 
     await item.save();
     res.json(item);
@@ -160,7 +168,7 @@ router.delete("/:id", authRequired, async (req, res) => {
       return res.status(404).json({ error: "Item not found or unauthorized" });
     }
 
-    await ClothingItem.deleteOne({ _id: req.params.id });
+    await ClothingItem.deleteOne({ _id: req.params.id, userId: req.user.id });
     return res.json({ message: "Item deleted successfully", id: req.params.id });
   } catch (error) {
     console.error("Delete error:", error);

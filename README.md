@@ -93,7 +93,13 @@ OPENWEATHER_API_KEY=xxxxx
 GEMINI_API_KEY=xxxxx
 
 JWT_SECRET=your_long_secret_here
+VISION_SERVICE_URL=http://127.0.0.1:8000
+CLIENT_URL=http://localhost:3001
 ```
+
+`JWT_SECRET` and `MONGODB_URI` are required — there is no fallback secret and no seeded admin account. Sign up through the app to create your user.
+
+> Deployment note: `vercel.json` deploys only the client and the Express API. The Python CLIP vision service must be hosted separately and its public URL set as `VISION_SERVICE_URL`; without it, uploads still save but category/color detection falls back to defaults. Set `CLIENT_URL` to your deployed frontend origin so CORS allows it.
 
 ### 4) Open the app
 - Frontend: `http://localhost:3001`

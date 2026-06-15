@@ -73,7 +73,9 @@ exports.recommendOutfits = async (req, res) => {
   try {
     const userId = req.user.id;
     const items = await ClothingItem.find({ userId });
-    const weather = await getWeather(req.query.city || "Bangalore");
+    let weather = null;
+    try { weather = await getWeather(req.query.city || "Bangalore"); }
+    catch (e) { console.error("Weather unavailable:", e.message); }
     const isCold = typeof weather?.temp === "number" && weather.temp <= 12;
 
     const tops = items.filter((i) => i?.category?.main === "top");

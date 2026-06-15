@@ -2,10 +2,9 @@ const axios = require("axios");
 
 async function getWeather(city = "Bangalore") {
   const apiKey = process.env.OPENWEATHER_API_KEY;
-  const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`;
-
-  const { data } = await axios.get(url);
-
+  if (!apiKey) throw new Error("OPENWEATHER_API_KEY is not defined");
+  const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&units=metric&appid=${apiKey}`;
+  const { data } = await axios.get(url, { timeout: 5000 });
   return {
     city: data.name,
     temp: data.main.temp,
