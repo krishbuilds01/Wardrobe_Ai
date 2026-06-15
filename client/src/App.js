@@ -24,6 +24,7 @@ function App() {
   };
 
   const [me, setMe] = useState(null);
+  const [authChecking, setAuthChecking] = useState(true);
   const [authMode, setAuthMode] = useState("login");
   const [authLoading, setAuthLoading] = useState(false);
   const [authErr, setAuthErr] = useState("");
@@ -39,6 +40,8 @@ function App() {
     } catch (e) {
       console.error("me error:", e);
       setMe(null);
+    } finally {
+      setAuthChecking(false);
     }
   }, [API_BASE]);
 
@@ -499,6 +502,16 @@ function App() {
       </div>
     );
   };
+
+  if (authChecking) {
+    return (
+      <div className="page">
+        <div className="container" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "70vh" }}>
+          <div className="spinner" />
+        </div>
+      </div>
+    );
+  }
 
   if (!me) {
     return (
