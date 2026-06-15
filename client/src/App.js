@@ -116,10 +116,10 @@ function App() {
     return "PASS";
   };
 
-  const verdictColor = (v) => {
-    if (v === "best") return "var(--neon-green)";
-    if (v === "good") return "var(--neon-cyan)";
-    return "var(--text-secondary)";
+  const verdictClass = (v) => {
+    if (v === "best") return "verdict-badge verdict-badge-best";
+    if (v === "good") return "verdict-badge verdict-badge-good";
+    return "verdict-badge verdict-badge-pass";
   };
 
   const fetchCloset = useCallback(async () => {
@@ -362,23 +362,13 @@ function App() {
     const isEditing = editingId === item._id;
 
     return (
-      <div className="glass-card" style={{ marginBottom: 12 }}>
-        <img
-          src={item.imageUrl}
-          alt="Closet item"
-          style={{
-            width: "100%",
-            height: 200,
-            objectFit: "cover",
-            borderRadius: 12,
-            marginBottom: 10,
-          }}
-        />
+      <div className="closet-card">
+        <img src={item.imageUrl} alt={item.category?.sub || "Closet item"} />
 
         {!isEditing ? (
           <>
-            <h4 style={{ margin: "0 0 8px 0" }}>{item.category?.sub || "item"}</h4>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+            <h4 className="closet-item-title">{item.category?.sub || "item"}</h4>
+            <div className="card-tags">
               {(item.color || []).map((c, i) => (
                 <span key={`c-${i}`} className="tag">{c}</span>
               ))}
@@ -387,28 +377,25 @@ function App() {
               ))}
             </div>
 
-            <div style={{ display: "flex", gap: 8 }}>
+            <div className="card-actions">
               <button
-                className="neon-button cyan"
+                className="btn"
                 onClick={() => startEdit(item)}
-                style={{ flex: 1 }}
               >
                 Edit
               </button>
               <button
-                className="neon-button pink"
+                className="btn btn-danger"
                 onClick={() => deleteItem(item._id)}
-                style={{ flex: 1 }}
               >
                 Delete
               </button>
             </div>
           </>
         ) : (
-          <div style={{ display: "grid", gap: 10 }}>
-            {/* Main category */}
+          <div className="edit-form">
             <select
-              className="futuristic-input"
+              className="input"
               value={editForm.categoryMain}
               onChange={(e) => {
                 const nextMain = e.target.value;
@@ -429,9 +416,8 @@ function App() {
               <option value="other">other</option>
             </select>
 
-            {/* Subcategory */}
             <select
-              className="futuristic-input"
+              className="input"
               value={editForm.categorySub}
               onChange={(e) =>
                 setEditForm((p) => ({ ...p, categorySub: e.target.value }))
@@ -447,7 +433,7 @@ function App() {
 
             {editForm.categorySub === "other" && (
               <input
-                className="futuristic-input"
+                className="input"
                 value={editForm.categorySubOther}
                 onChange={(e) =>
                   setEditForm((p) => ({ ...p, categorySubOther: e.target.value }))
@@ -456,19 +442,16 @@ function App() {
               />
             )}
 
-            {/* Colors multi-select */}
-            <div className="glass-card" style={{ padding: 12 }}>
-              <div style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 10 }}>
-                Colors (click to toggle)
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <div className="color-picker-box">
+              <div className="field-label">Colors</div>
+              <div className="color-picker-grid">
                 {COLOR_OPTIONS.map((c) => {
                   const active = editForm.colors.includes(c);
                   return (
                     <button
                       key={c}
                       type="button"
-                      className="tag"
+                      className={`color-chip ${active ? "active" : ""}`}
                       onClick={() =>
                         setEditForm((p) => ({
                           ...p,
@@ -477,13 +460,6 @@ function App() {
                             : [...p.colors, c],
                         }))
                       }
-                      style={{
-                        opacity: active ? 1 : 0.55,
-                        borderColor: active
-                          ? "var(--neon-cyan)"
-                          : "rgba(0,240,255,0.35)",
-                      }}
-                      title="Click to toggle"
                     >
                       {c}
                     </button>
@@ -493,7 +469,7 @@ function App() {
             </div>
 
             <input
-              className="futuristic-input"
+              className="input"
               value={editForm.stylesText}
               onChange={(e) =>
                 setEditForm((p) => ({ ...p, stylesText: e.target.value }))
@@ -502,7 +478,7 @@ function App() {
             />
 
             <input
-              className="futuristic-input"
+              className="input"
               value={editForm.seasonsText}
               onChange={(e) =>
                 setEditForm((p) => ({ ...p, seasonsText: e.target.value }))
@@ -510,11 +486,11 @@ function App() {
               placeholder="Seasons (comma separated)"
             />
 
-            <div style={{ display: "flex", gap: 8 }}>
-              <button className="neon-button cyan" onClick={() => saveEdit(item._id)}>
+            <div className="card-actions">
+              <button className="btn btn-primary" onClick={() => saveEdit(item._id)}>
                 Save
               </button>
-              <button className="neon-button pink" onClick={cancelEdit}>
+              <button className="btn" onClick={cancelEdit}>
                 Cancel
               </button>
             </div>
@@ -527,56 +503,62 @@ function App() {
   if (!me) {
     return (
       <div className="page">
-        <div className="cyber-grid"></div>
-
-        <div className="App">
-          <div className="glass-card holographic scanlines fade-in" style={{ maxWidth: 520, margin: "50px auto" }}>
-            <h1 className="neon-text" style={{ fontSize: "2.5rem", marginBottom: 10 }}>
+        <div className="container">
+          <div className="card auth-card">
+            <h1 className="brand-title" style={{ fontSize: "2rem" }}>
               Wardrobe AI
             </h1>
-            <p className="glow-text" style={{ marginBottom: 30, fontSize: "1.1rem" }}>
-              Your closet, styled for the weather and the occasion.
+            <p className="subtitle">
+              Your closet, matched to the weather and the occasion.
             </p>
 
-            <div style={{ display: "flex", gap: 10, marginBottom: 20 }}>
+            <div className="auth-tabs">
               <button
-                className={`neon-button ${authMode === "login" ? "cyan" : ""}`}
+                type="button"
+                className={`btn ${authMode === "login" ? "btn-dark" : ""}`}
                 onClick={() => setAuthMode("login")}
               >
                 Login
               </button>
               <button
-                className={`neon-button ${authMode === "signup" ? "cyan" : ""}`}
+                type="button"
+                className={`btn ${authMode === "signup" ? "btn-dark" : ""}`}
                 onClick={() => setAuthMode("signup")}
               >
                 Sign Up
               </button>
             </div>
 
-            <form onSubmit={submitAuth} style={{ display: "grid", gap: 15 }}>
-              <input
-                className="futuristic-input"
-                type="email"
-                value={authForm.email}
-                onChange={(e) => setAuthForm((p) => ({ ...p, email: e.target.value }))}
-                placeholder="Email"
-                autoComplete="email"
-              />
+            <form onSubmit={submitAuth} className="auth-form">
+              <div>
+                <label className="field-label" htmlFor="auth-email">Email</label>
+                <input
+                  id="auth-email"
+                  className="input"
+                  type="email"
+                  value={authForm.email}
+                  onChange={(e) => setAuthForm((p) => ({ ...p, email: e.target.value }))}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                />
+              </div>
 
-              <input
-                className="futuristic-input"
-                type="password"
-                value={authForm.password}
-                onChange={(e) => setAuthForm((p) => ({ ...p, password: e.target.value }))}
-                placeholder="Password"
-                autoComplete={authMode === "signup" ? "new-password" : "current-password"}
-              />
+              <div>
+                <label className="field-label" htmlFor="auth-password">Password</label>
+                <input
+                  id="auth-password"
+                  className="input"
+                  type="password"
+                  value={authForm.password}
+                  onChange={(e) => setAuthForm((p) => ({ ...p, password: e.target.value }))}
+                  placeholder="Enter password"
+                  autoComplete={authMode === "signup" ? "new-password" : "current-password"}
+                />
+              </div>
 
-              {authErr && (
-                <div style={{ color: "var(--neon-pink)", fontWeight: 700 }}>{authErr}</div>
-              )}
+              {authErr && <div className="error-text">{authErr}</div>}
 
-              <button className="neon-button purple" type="submit" disabled={authLoading}>
+              <button className="btn btn-primary" type="submit" disabled={authLoading}>
                 {authLoading ? "Please wait..." : authMode === "signup" ? "Create Account" : "Login"}
               </button>
             </form>
@@ -588,71 +570,40 @@ function App() {
 
   return (
     <div className="page">
-      <div className="cyber-grid"></div>
-
-      <div className="App">
+      <div className="container">
         {/* NAVBAR */}
-        <div className="glass-card neon-border" style={{ marginBottom: 30 }}>
-          <div className="neon-border-inner" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div>
-              <h2 className="neon-text" style={{ margin: 0, fontSize: "1.5rem" }}>
-                Wardrobe AI
-              </h2>
-              <p style={{ margin: "5px 0 0 0", color: "var(--text-secondary)" }}>{me.email}</p>
-            </div>
-
-            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-              <div style={{
-                display: "flex",
-                gap: 8,
-                marginRight: 10,
-                fontSize: "13px",
-                color: "var(--text-secondary)"
-              }}>
-                <span className="tag">Tops: {closetStats.tops}</span>
-                <span className="tag">Bottoms: {closetStats.bottoms}</span>
-                <span className="tag">Shoes: {closetStats.footwear}</span>
-                <span className="tag">Outerwear: {closetStats.outerwear}</span>
-              </div>
-              <button className="neon-button cyan" onClick={() => setClosetOpen(true)}>
-                Closet ({closetStats.total})
-              </button>
-              <button className="neon-button pink" onClick={logout}>
-                Logout
-              </button>
-            </div>
+        <header className="card navbar">
+          <div>
+            <h2 className="brand-title" style={{ fontSize: "1.45rem" }}>
+              Wardrobe AI
+            </h2>
+            <p className="subtitle" style={{ marginTop: 2 }}>{me.email}</p>
           </div>
-        </div>
+
+          <div className="nav-actions">
+            <div className="stats-row">
+              <span className="tag">Tops: {closetStats.tops}</span>
+              <span className="tag">Bottoms: {closetStats.bottoms}</span>
+              <span className="tag">Shoes: {closetStats.footwear}</span>
+              <span className="tag">Outerwear: {closetStats.outerwear}</span>
+            </div>
+            <button className="btn btn-dark" onClick={() => setClosetOpen(true)}>
+              Closet ({closetStats.total})
+            </button>
+            <button className="btn btn-danger" onClick={logout}>
+              Logout
+            </button>
+          </div>
+        </header>
 
         {/* CLOSET DRAWER */}
         {closetOpen && (
-          <div
-            style={{
-              position: "fixed",
-              inset: 0,
-              background: "rgba(0,0,0,0.8)",
-              zIndex: 1000,
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-            onClick={() => setClosetOpen(false)}
-          >
-            <div
-              className="glass-card scanlines"
-              style={{
-                width: "min(900px, 90vw)",
-                height: "85vh",
-                overflowY: "auto",
-                borderRadius: 24,
-                padding: 30,
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20 }}>
+          <div className="modal-backdrop" onClick={() => setClosetOpen(false)}>
+            <div className="modal" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header">
                 <div>
-                  <h2 className="glow-text">MY CLOSET</h2>
-                  <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                  <h2 className="brand-title" style={{ fontSize: "1.4rem" }}>My Closet</h2>
+                  <div className="card-tags" style={{ marginTop: 10, marginBottom: 0 }}>
                     <span className="tag">Total: {closetStats.total}</span>
                     <span className="tag">Tops: {closetStats.tops}</span>
                     <span className="tag">Bottoms: {closetStats.bottoms}</span>
@@ -661,74 +612,54 @@ function App() {
                     <span className="tag">Accessories: {closetStats.accessories}</span>
                   </div>
                 </div>
-                <button className="neon-button pink" onClick={() => setClosetOpen(false)}>
+                <button className="btn" onClick={() => setClosetOpen(false)}>
                   Close
                 </button>
               </div>
 
-              <div style={{
-                display: "flex",
-                gap: 10,
-                marginBottom: 20,
-                alignItems: "stretch"
-              }}>
-                <label style={{
-                  flex: 1,
-                  position: "relative",
-                  cursor: "pointer"
-                }}>
+              <div className="upload-row">
+                <label style={{ flex: 1, cursor: "pointer" }}>
                   <input
                     type="file"
                     accept="image/*"
                     onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
                     style={{ display: "none" }}
                   />
-                  <div className="futuristic-input" style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 10,
-                    cursor: "pointer",
-                    border: "2px dashed var(--neon-cyan)",
-                    textAlign: "center"
-                  }}>
-                    <span style={{ fontSize: "20px" }}>📁</span>
-                    <span>{selectedFile ? selectedFile.name : "Choose File"}</span>
+                  <div className="file-drop">
+                    {selectedFile ? selectedFile.name : "Choose an image file"}
                   </div>
                 </label>
 
                 <button
-                  className="neon-button cyan"
+                  className="btn btn-primary"
                   onClick={uploadToCloset}
                   disabled={!selectedFile || uploading}
-                  style={{ minWidth: "120px" }}
+                  style={{ minWidth: 120 }}
                 >
                   {uploading ? "Uploading..." : "Upload"}
                 </button>
               </div>
 
-              {uploadErr && <div style={{ color: "var(--neon-pink)", marginBottom: 10 }}>{uploadErr}</div>}
+              {uploadErr && <div className="error-text" style={{ marginBottom: 14 }}>{uploadErr}</div>}
 
               {closet.length === 0 ? (
-                <p>No items yet. Upload one!</p>
+                <p className="empty-state-text">No items yet. Upload your first piece above.</p>
               ) : (
                 CLOSET_SECTIONS.map((section) => {
                   const items = closetGroups[section.key] || [];
                   if (items.length === 0) return null;
 
                   return (
-                    <div key={section.key} style={{ marginBottom: 30 }}>
-                      <h3 className="glow-text">{section.title} ({items.length})</h3>
-                      <div style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(2, 1fr)",
-                        gap: "16px"
-                      }}>
+                    <section key={section.key} className="closet-section">
+                      <h3 className="closet-section-title">
+                        {section.title} ({items.length})
+                      </h3>
+                      <div className="closet-grid">
                         {items.map((item) => (
                           <ClosetItemCard key={item._id} item={item} />
                         ))}
                       </div>
-                    </div>
+                    </section>
                   );
                 })
               )}
@@ -737,49 +668,55 @@ function App() {
         )}
 
         {/* CONTROLS */}
-        <div className="glass-card holographic" style={{ marginBottom: 30, padding: 30 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "200px 1fr 250px", gap: 15 }}>
-            <select
-              className="futuristic-input"
-              value={occasion}
-              onChange={(e) => setOccasion(e.target.value)}
-            >
-              <option value="party">Party</option>
-              <option value="date">Date</option>
-              <option value="office">Office</option>
-              <option value="wedding">Wedding</option>
-              <option value="travel">Travel</option>
-              <option value="casual">Casual</option>
-            </select>
+        <section className="card controls-card">
+          <div className="controls-grid">
+            <div>
+              <label className="field-label" htmlFor="occasion-select">Occasion</label>
+              <select
+                id="occasion-select"
+                className="input"
+                value={occasion}
+                onChange={(e) => setOccasion(e.target.value)}
+              >
+                <option value="party">Party</option>
+                <option value="date">Date</option>
+                <option value="office">Office</option>
+                <option value="wedding">Wedding</option>
+                <option value="travel">Travel</option>
+                <option value="casual">Casual</option>
+              </select>
+            </div>
 
-            <input
-              className="futuristic-input"
-              type="text"
-              value={city}
-              placeholder="Enter city"
-              onChange={(e) => setCity(e.target.value)}
-            />
+            <div>
+              <label className="field-label" htmlFor="city-input">City</label>
+              <input
+                id="city-input"
+                className="input"
+                type="text"
+                value={city}
+                placeholder="Enter city"
+                onChange={(e) => setCity(e.target.value)}
+              />
+            </div>
 
-            <button className="neon-button purple" onClick={generateOutfits} disabled={loading}>
-              {loading ? <div className="cyber-spinner" style={{ width: 20, height: 20 }}></div> : "Generate Outfits"}
+            <button className="btn btn-primary" onClick={generateOutfits} disabled={loading} style={{ height: 40 }}>
+              {loading ? <div className="spinner spinner-sm" /> : "Generate Outfits"}
             </button>
           </div>
-        </div>
+        </section>
 
         {/* OUTFITS GRID */}
         <div className="outfits-grid">
           {loading && (
-            <div className="glass-card" style={{ gridColumn: "1 / -1" }}>
-              <div className="cyber-spinner" style={{ margin: "50px auto" }}></div>
+            <div className="card" style={{ gridColumn: "1 / -1" }}>
+              <div className="spinner" />
             </div>
           )}
 
           {!loading && outfits.length === 0 && (
-            <div className="glass-card" style={{ gridColumn: "1 / -1", padding: 30, textAlign: "center" }}>
-              <p style={{ color: "var(--neon-pink)", fontSize: "18px", marginBottom: 15 }}>
-                ⚠️ No outfits generated
-              </p>
-              <p style={{ color: "var(--text-secondary)" }}>
+            <div className="card empty-state">
+              <p className="empty-state-title">No outfits generated yet</p>
+              <p className="empty-state-text">
                 Make sure you have at least 1 top, 1 bottom, and 1 pair of shoes in your closet.
               </p>
             </div>
@@ -792,53 +729,43 @@ function App() {
             return (
               <div
                 key={i}
-                className={`outfit-card-enhanced ${isBest ? "ai-pick-premium" : ""} slide-in-left`}
-                style={{ animationDelay: `${i * 0.1}s` }}
+                className={`outfit-card ${isBest ? "outfit-card-best" : ""}`}
               >
-                {isBest && (
-                  <div className="ai-pick-badge-premium">
-                    ★ AI PICK
-                  </div>
-                )}
+                {isBest && <div className="pick-badge">Top Pick</div>}
 
                 <div className="outfit-items-grid">
-                  <div className="outfit-item-premium">
+                  <div className="outfit-item">
                     <img src={o.top.imageUrl} alt="Top" />
                     <span className="outfit-item-label">{o.top.category.sub}</span>
                   </div>
 
                   {o.outerwear && (
-                    <div className="outfit-item-premium">
+                    <div className="outfit-item">
                       <img src={o.outerwear.imageUrl} alt="Outerwear" />
                       <span className="outfit-item-label">{o.outerwear.category.sub}</span>
                     </div>
                   )}
 
-                  <div className="outfit-item-premium">
+                  <div className="outfit-item">
                     <img src={o.bottom.imageUrl} alt="Bottom" />
                     <span className="outfit-item-label">{o.bottom.category.sub}</span>
                   </div>
 
-                  <div className="outfit-item-premium">
+                  <div className="outfit-item">
                     <img src={o.shoe.imageUrl} alt="Shoes" />
                     <span className="outfit-item-label">{o.shoe.category.sub}</span>
                   </div>
                 </div>
 
                 {rank && (
-                  <div className="verdict-section-premium">
-                    <div className="verdict-header-premium">
-                      <span className="verdict-label-premium">AI Verdict</span>
-                      <span
-                        className="verdict-badge-premium"
-                        style={{ color: verdictColor(rank.verdict) }}
-                      >
+                  <div className="verdict-section">
+                    <div className="verdict-header">
+                      <span className="verdict-label">Stylist Note</span>
+                      <span className={verdictClass(rank.verdict)}>
                         {verdictLabel(rank.verdict)}
                       </span>
                     </div>
-                    <p className="verdict-reason-premium">
-                      {rank.reason}
-                    </p>
+                    <p className="verdict-reason">{rank.reason}</p>
                   </div>
                 )}
               </div>
@@ -848,28 +775,26 @@ function App() {
 
         {/* STYLIST SUMMARY */}
         {stylist && (
-          <div className="glass-card neon-border fade-in" style={{ marginBottom: 30, marginTop: 30 }}>
-            <div className="neon-border-inner">
-              <h2 className="glow-text">AI Stylist Recommendation</h2>
-              <p style={{ marginBottom: 15 }}>
-                <strong>Why this works:</strong> {stylist.explanation}
-              </p>
-              <ul style={{ marginBottom: 15 }}>
-                {stylist.tips?.map((tip, i) => (
-                  <li key={i} style={{ marginBottom: 8 }}>{tip}</li>
-                ))}
-              </ul>
-              <p style={{ borderTop: "1px solid var(--glass-border)", paddingTop: 15 }}>
-                <strong>Weather Tip:</strong> {stylist.weatherAlternative}
-              </p>
-            </div>
-          </div>
+          <section className="card summary-card">
+            <h2 className="summary-title">Stylist Summary</h2>
+            <p className="summary-text">
+              <strong>Why this works:</strong> {stylist.explanation}
+            </p>
+            <ul className="summary-list">
+              {stylist.tips?.map((tip, i) => (
+                <li key={i}>{tip}</li>
+              ))}
+            </ul>
+            <p className="summary-weather">
+              <strong>Weather tip:</strong> {stylist.weatherAlternative}
+            </p>
+          </section>
         )}
 
         {/* FOOTER */}
-        <div style={{ marginTop: 50, textAlign: "center", color: "var(--text-muted)", fontSize: "0.85rem" }}>
-          <p>© {new Date().getFullYear()} Wardrobe AI • Weather + outfits are local</p>
-        </div>
+        <footer className="footer">
+          <p>© {new Date().getFullYear()} Wardrobe AI · Weather &amp; outfit matching</p>
+        </footer>
       </div>
     </div>
   );
