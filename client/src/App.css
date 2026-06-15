@@ -1,23 +1,25 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+
 :root {
-  --bg: #f7f4ef;
-  --surface: #ffffff;
-  --surface-2: #f0ece4;
-  --border: #e0d9ce;
-  --border-strong: #c8bfb0;
-  --text: #1f1d1a;
-  --text-secondary: #5f5a52;
-  --text-muted: #857e73;
-  --accent: #8c3b2b;
-  --accent-hover: #732f22;
-  --accent-soft: #f6e9e5;
+  --bg: #121212;
+  --surface: #1b1b1d;
+  --surface-2: #242427;
+  --border: #323236;
+  --border-strong: #45454b;
+  --text: #f2f0ec;
+  --text-secondary: #a8a39b;
+  --text-muted: #78736c;
+  --accent: #c85a43;
+  --accent-hover: #d66a53;
+  --accent-soft: #2e1f1c;
   --accent-text: #ffffff;
-  --ink: #1f1d1a;
-  --ink-hover: #35322d;
-  --slate: #2d4a6a;
-  --slate-soft: #e9eff5;
-  --danger: #b42318;
-  --danger-border: #e8b4ae;
-  --danger-soft: #fdf2f2;
+  --ink: #f2f0ec;
+  --ink-hover: #dedad2;
+  --slate: #7fa6cf;
+  --slate-soft: #1f2a36;
+  --danger: #f06a5e;
+  --danger-border: #5c2d29;
+  --danger-soft: #2a1917;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -31,7 +33,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Poppins", system-ui, sans-serif;
   line-height: 1.5;
 }
 
@@ -55,7 +57,7 @@ body {
 
 .brand-title {
   margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Poppins", system-ui, sans-serif;
   font-weight: 600;
   color: var(--text);
   letter-spacing: -0.01em;
@@ -102,7 +104,7 @@ body {
   color: var(--text);
   border-radius: var(--radius-sm);
   padding: 10px 16px;
-  font: 500 14px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font: 500 14px/1.2 "Poppins", system-ui, sans-serif;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
@@ -131,7 +133,7 @@ body {
 .btn-dark {
   background: var(--ink);
   border-color: var(--ink);
-  color: #ffffff;
+  color: #121212;
 }
 
 .btn-dark:hover:not(:disabled) {
@@ -158,7 +160,7 @@ body {
   border-radius: var(--radius-sm);
   color: var(--text);
   padding: 10px 12px;
-  font: 400 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font: 400 14px/1.4 "Poppins", system-ui, sans-serif;
 }
 
 .input:focus {
@@ -361,7 +363,7 @@ body {
 
 .summary-title {
   margin: 0 0 12px;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Poppins", system-ui, sans-serif;
   font-size: 20px;
   font-weight: 600;
   color: var(--text);
@@ -396,7 +398,7 @@ body {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(31, 29, 26, 0.45);
+  background: rgba(0, 0, 0, 0.72);
   z-index: 1000;
   display: flex;
   justify-content: center;
