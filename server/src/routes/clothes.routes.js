@@ -53,7 +53,7 @@ router.post(
         const visionResponse = await axios.post(visionUrl, {
           image_url: imageUrl, // ai-service expects this
           imageUrl,            // keep for compatibility
-        }, { timeout: 15000 });
+        }, { timeout: 45000 });
         aiData = visionResponse.data;
       } catch (e) {
         console.error("Vision service failed:", e?.message);
