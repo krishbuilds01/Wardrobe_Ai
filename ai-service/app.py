@@ -11,7 +11,7 @@ import math
 
 app = FastAPI()
 
-device = "cuda" if torch.cuda.is_available() else "cpu"
+device = "cpu"
 model, preprocess = clip.load("ViT-B/32", device=device)
 
 CLOTHING_LABELS = [
@@ -19,6 +19,11 @@ CLOTHING_LABELS = [
     "coat","shorts","skirt","dress","sneakers","formal shoes",
     "sandals","boots","watch","bag","backpack"
 ]
+
+with torch.no_grad():
+    _tokens = clip.tokenize([f"a photo of {label}" for label in CLOTHING_LABELS]).to(device)
+    TEXT_FEATURES = model.encode_text(_tokens)
+    TEXT_FEATURES = TEXT_FEATURES / TEXT_FEATURES.norm(dim=-1, keepdim=True)
 
 FASHION_COLORS = {
     "black": (0,0,0), "white": (255,255,255), "gray": (128,128,128),
@@ -54,8 +59,7 @@ def download_image(url):
     r.raise_for_status()
     return Image.open(BytesIO(r.content)).convert("RGB")
 
-def get_image_embedding(image_url: str):
-    image = download_image(image_url)
+def get_image_embedding(image):
     image_input = preprocess(image).unsqueeze(0).to(device)
 
     with torch.no_grad():
@@ -68,7 +72,7 @@ def get_image_embedding(image_url: str):
 def analyze_image(data: ImageRequest):
     image = download_image(data.image_url)
 
-    embedding = get_image_embedding(data.image_url)
+    embedding = get_image_embedding(image)
     image_tensor = torch.tensor(embedding).unsqueeze(0).to(device)
 
     clothing_type = classify_clothing(image_tensor)
@@ -99,14 +103,7 @@ def analyze_image(data: ImageRequest):
     }
 
 def classify_clothing(image_embedding):
-    text_prompts = [f"a photo of {label}" for label in CLOTHING_LABELS]
-    text_tokens = clip.tokenize(text_prompts).to(device)
-
-    with torch.no_grad():
-        text_features = model.encode_text(text_tokens)
-        text_features = text_features / text_features.norm(dim=-1, keepdim=True)
-
-    similarities = (image_embedding @ text_features.T).squeeze(0)
+    similarities = (image_embedding @ TEXT_FEATURES.T).squeeze(0)
     best_index = similarities.argmax().item()
     return CLOTHING_LABELS[best_index]
 
