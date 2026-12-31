@@ -92,6 +92,7 @@ function App() {
   }, [fetchMe]);
 
   const [outfits, setOutfits] = useState([]);
+  const [history, setHistory] = useState([]);
   const [stylist, setStylist] = useState(null);
   const [loading, setLoading] = useState(false);
   const [occasion, setOccasion] = useState("party");
@@ -139,9 +140,19 @@ function App() {
     }
   }, [API_BASE]);
 
+  const fetchHistory = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/outfits/history`, { credentials: "include" });
+      const data = await res.json().catch(() => []);
+      setHistory(Array.isArray(data) ? data : []);
+    } catch (e) {
+      console.error("Fetch history error:", e);
+    }
+  }, [API_BASE]);
+
   useEffect(() => {
-    if (me) fetchCloset();
-  }, [me, fetchCloset]);
+    if (me) { fetchCloset(); fetchHistory(); }
+  }, [me, fetchCloset, fetchHistory]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -311,6 +322,7 @@ function App() {
       const data = await res.json().catch(() => null);
       setOutfits((data?.engineResults || []).slice(0, 3));
       setStylist(data?.stylist || null);
+      fetchHistory();
     } catch (err) {
       console.error("Generate outfits error:", err);
     } finally {
@@ -801,6 +813,20 @@ function App() {
             <p className="summary-weather">
               <strong>Weather tip:</strong> {stylist.weatherAlternative}
             </p>
+          </section>
+        )}
+
+        {history.length > 0 && (
+          <section className="card summary-card">
+            <h2 className="summary-title">Outfit History</h2>
+            <ul className="summary-list">
+              {history.slice(0, 5).map((h) => (
+                <li key={h._id}>
+                  {new Date(h.createdAt).toLocaleDateString()} · {h.occasion} · {h.weather} —{" "}
+                  {h.items.map((i) => i.clothingItemId?.category?.sub || i.role).join(", ")}
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

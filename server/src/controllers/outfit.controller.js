@@ -1,4 +1,5 @@
 const ClothingItem = require("../models/ClothingItem");
+const Outfit = require("../models/Outfit");
 const { areColorsCompatible } = require("../utils/colorTheory");
 const { cosineSimilarity } = require("../utils/vectorMath");
 const { getStylistAdvice } = require("../services/geminiStylist.service");
@@ -170,12 +171,47 @@ exports.recommendOutfits = async (req, res) => {
       };
     }
 
+    let historyId = null;
+    if (topOutfits.length) {
+      try {
+        const best = topOutfits[stylist?.bestIndex] || topOutfits[0];
+        const saved = await Outfit.create({
+          userId,
+          occasion: req.query.occasion || "casual",
+          weather: weather ? `${weather.temp}°C ${weather.description || ""}`.trim() : "unknown",
+          items: [
+            { clothingItemId: best.top._id, role: "top" },
+            { clothingItemId: best.bottom._id, role: "bottom" },
+            { clothingItemId: best.shoe._id, role: "footwear" },
+            ...(best.outerwear ? [{ clothingItemId: best.outerwear._id, role: "outerwear" }] : []),
+          ],
+          aiReason: stylist?.explanation || "",
+          score: Math.max(0, Math.min(1, best.score || 0)),
+        });
+        historyId = saved._id;
+      } catch (e) {
+        console.error("Saving outfit history failed:", e.message);
+      }
+    }
+
     res.json({
       engineResults: topOutfits,
       stylist,
+      historyId,
     });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: error.message || "Failed to recommend outfits" });
+  }
+};
+exports.getOutfitHistory = async (req, res) => {
+  try {
+    const history = await Outfit.find({ userId: req.user.id })
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .populate("items.clothingItemId", "imageUrl category color");
+    res.json(history);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 };
