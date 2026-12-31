@@ -1,28 +1,46 @@
-"""Hugging Face Space entry: serves the FastAPI vision API with a small Gradio demo.
+"""Hugging Face Space entry: FastAPI vision API on a free Gradio Space.
 
-Docker Spaces are paid on this account, so the free Gradio Space hosts the
-same FastAPI app (mounted) and exposes /analyze and /health.
+Docker Spaces are paid on this account, so the free ZeroGPU Gradio Space
+hosts the same FastAPI routes (/analyze, /health) via gradio.Server, which
+is a FastAPI server. ZeroGPU requires one @spaces.GPU function at startup;
+CLIP itself runs on CPU.
 """
-import gradio as gr
-import uvicorn
-
-from wardrobe_vision import analyze_image, app, ImageRequest
-
-
-def demo(image_url):
-    result = analyze_image(ImageRequest(image_url=image_url))
-    return {k: v for k, v in result.items() if k != "embedding"}
+try:
+    import spaces
+except ImportError:  # local run
+    class spaces:
+        @staticmethod
+        def GPU(fn=None, **kwargs):
+            return fn if fn else (lambda f: f)
 
 
-demo_ui = gr.Interface(
-    fn=demo,
-    inputs=gr.Textbox(label="Image URL"),
-    outputs=gr.JSON(label="CLIP result"),
-    title="Wardrobe AI Vision",
-    description="CLIP clothing classification used by Wardrobe AI. API: POST /analyze",
-)
+@spaces.GPU(duration=60)
+def gpu_probe():
+    return "ok"
 
-app = gr.mount_gradio_app(app, demo_ui, path="/gradio")
+
+from gradio import Server
+
+from wardrobe_vision import ImageRequest, analyze_image
+
+app = Server()
+app.api(name="gpu_probe")(gpu_probe)
+
+
+@app.get("/")
+def read_root():
+    return {"message": "Wardrobe AI Vision. POST /analyze with {\"image_url\": \"...\"}"}
+
+
+@app.get("/health")
+def health():
+    return {"status": "Vision AI running with CLIP"}
+
+
+@app.post("/analyze")
+def analyze(data: ImageRequest):
+    return analyze_image(data)
+
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=7860)
+    app.launch(server_name="0.0.0.0", server_port=7860)
