@@ -12,6 +12,14 @@ const clothingItemSchema = new mongoose.Schema({
     required: true
   },
 
+  // Uploaded image bytes, served by GET /api/clothes/image/:id
+  imageData: {
+    type: Buffer,
+    select: false
+  },
+
+  imageType: String,
+
   category: {
     main: {
       type: String,
