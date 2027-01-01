@@ -163,7 +163,7 @@ exports.recommendOutfits = async (req, res) => {
         rankings: topOutfits.map((_, i) => ({
           index: i,
           verdict: i === 0 ? "best" : "good",
-          reason: `${weather?.temp ?? "?"}°C ${weather?.description ?? ""} — Gemini quota reached.`,
+          reason: `${weather?.temp ?? "?"}°C ${weather?.description ?? ""} — Gemini unavailable.`,
         })),
         explanation: `Engine picked outfit 0 for ${weather?.temp ?? "?"}°C, ${weather?.description ?? "current conditions"}.`,
         tips: ["Add one warm layer.", "Keep colors consistent.", "Choose clean footwear."],
