@@ -1,17 +1,8 @@
 const multer = require("multer");
-const { CloudinaryStorage } = require("multer-storage-cloudinary");
-const cloudinary = require("../config/cloudinary");
 
-const storage = new CloudinaryStorage({
-  cloudinary,
-  params: {
-    folder: "ai-wardrobe",
-    allowed_formats: ["jpg", "png", "jpeg", "webp"]
-  }
-});
-
+// Images are stored in MongoDB (ClothingItem.imageData), no external storage account needed.
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => cb(null, file.mimetype.startsWith("image/")),
 });
