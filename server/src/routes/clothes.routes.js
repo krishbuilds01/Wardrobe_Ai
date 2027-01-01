@@ -1,15 +1,11 @@
 const express = require("express");
 const router = express.Router();
+const mongoose = require("mongoose");
 const authRequired = require("../middleware/authRequired");
 const axios = require("axios");
 const ClothingItem = require("../models/ClothingItem");
 const upload = require("../middleware/upload");
 
-/**
- * IMPORTANT:
- * Multer/Cloudinary errors can happen BEFORE your route handler runs.
- * This error middleware will return JSON instead of an unhelpful 500.
- */
 function uploadErrorHandler(err, _req, res, next) {
   if (!err) return next();
   console.error("Multer/Upload error:", err);
@@ -26,6 +22,21 @@ router.get("/", authRequired, async (req, res) => {
   }
 });
 
+// Public so <img> tags and the CLIP service can load the image.
+router.get("/image/:id", async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).end();
+    const item = await ClothingItem.findById(req.params.id).select("imageData imageType");
+    if (!item?.imageData) return res.status(404).end();
+    res.set("Content-Type", item.imageType || "image/jpeg");
+    res.set("Cache-Control", "public, max-age=86400");
+    return res.send(item.imageData);
+  } catch (error) {
+    console.error("Get image error:", error);
+    return res.status(500).end();
+  }
+});
+
 router.post(
   "/upload",
   authRequired,
@@ -33,91 +44,69 @@ router.post(
   uploadErrorHandler,
   async (req, res) => {
     try {
-      if (!req.file?.path) {
+      if (!req.file?.buffer) {
         return res.status(400).json({ error: "Image upload failed (no file received)" });
       }
 
-      const imageUrl = req.file.path;
-
-      console.log("UPLOAD: file received", {
-        originalname: req.file?.originalname,
-        mimetype: req.file?.mimetype,
-        size: req.file?.size,
-        path: req.file?.path,
-      });
-
-      // Call Vision AI safely (do not fail upload if AI is down)
-      let aiData;
-      try {
-        const visionUrl = `${process.env.VISION_SERVICE_URL || "http://127.0.0.1:8000"}/analyze`;
-        const visionResponse = await axios.post(visionUrl, {
-          image_url: imageUrl, // ai-service expects this
-          imageUrl,            // keep for compatibility
-        }, { timeout: 45000 });
-        aiData = visionResponse.data;
-      } catch (e) {
-        console.error("Vision service failed:", e?.message);
-        console.error("Vision service status:", e?.response?.status);
-        console.error("Vision service data:", e?.response?.data);
-
-        aiData = {
-          category: { main: "top", sub: "other" },
-          color: ["unknown"],
-          style: [],
-          season: [],
-          embedding: [],
-        };
-      }
-
-      // Normalize aiData -> schema-safe values
-      const allowedMains = ["top", "bottom", "footwear", "outerwear", "accessory"];
-
-      const sub =
-        typeof aiData?.category?.sub === "string" && aiData.category.sub.trim()
-          ? aiData.category.sub.trim().toLowerCase()
-          : "other";
-
-      let main = allowedMains.includes(aiData?.category?.main) ? aiData.category.main : "top";
-
-      // map outerwear subs
-      if (["jacket", "coat"].includes(sub)) {
-        main = "outerwear";
-      }
-
-      const color =
-        Array.isArray(aiData?.color) && aiData.color.length
-          ? aiData.color.map((c) => String(c).toLowerCase())
-          : ["unknown"];
-
-      const style = Array.isArray(aiData?.style) ? aiData.style.map(String) : [];
-      const season = Array.isArray(aiData?.season) ? aiData.season.map(String) : [];
-
-      const embedding = Array.isArray(aiData?.embedding)
-        ? aiData.embedding.map((n) => Number(n)).filter((n) => Number.isFinite(n))
-        : [];
+      const id = new mongoose.Types.ObjectId();
+      const imageUrl = `/api/clothes/image/${id}`;
 
       const clothing = new ClothingItem({
+        _id: id,
         userId: req.user.id,
         imageUrl,
-        category: { main, sub },
-        color,
-        style,
-        season,
-        embedding,
+        imageData: req.file.buffer,
+        imageType: req.file.mimetype,
+        category: { main: "top", sub: "other" },
+        color: ["unknown"],
+        style: [],
+        season: [],
+        embedding: [],
       });
-
       await clothing.save();
-      return res.json(clothing);
-    } catch (error) {
-      console.error("Upload error message:", error?.message);
-      console.error("Upload error name:", error?.name);
-      console.error("Upload error stack:", error?.stack);
 
-      if (error?.name === "ValidationError") {
-        console.error("ValidationError details:", error?.errors);
-        return res.status(400).json({ error: error.message, details: error.errors });
+      // Call Vision AI safely (do not fail upload if AI is down).
+      // It fetches the image back from our public image route.
+      try {
+        const visionUrl = `${process.env.VISION_SERVICE_URL || "http://127.0.0.1:8000"}/analyze`;
+        const publicImageUrl = `${req.protocol}://${req.get("host")}${imageUrl}`;
+        const visionResponse = await axios.post(visionUrl, {
+          image_url: publicImageUrl,
+          imageUrl: publicImageUrl,
+        }, { timeout: 45000 });
+        const aiData = visionResponse.data;
+
+        const allowedMains = ["top", "bottom", "footwear", "outerwear", "accessory"];
+        const sub =
+          typeof aiData?.category?.sub === "string" && aiData.category.sub.trim()
+            ? aiData.category.sub.trim().toLowerCase()
+            : "other";
+        let main = allowedMains.includes(aiData?.category?.main) ? aiData.category.main : "top";
+        if (["jacket", "coat"].includes(sub)) main = "outerwear";
+
+        clothing.category = { main, sub };
+        clothing.color =
+          Array.isArray(aiData?.color) && aiData.color.length
+            ? aiData.color.map((c) => String(c).toLowerCase())
+            : ["unknown"];
+        clothing.style = Array.isArray(aiData?.style) ? aiData.style.map(String) : [];
+        clothing.season = Array.isArray(aiData?.season) ? aiData.season.map(String) : [];
+        clothing.embedding = Array.isArray(aiData?.embedding)
+          ? aiData.embedding.map((n) => Number(n)).filter((n) => Number.isFinite(n))
+          : [];
+        await clothing.save();
+      } catch (e) {
+        console.error("Vision service failed:", e?.message);
       }
 
+      const result = clothing.toObject();
+      delete result.imageData;
+      return res.json(result);
+    } catch (error) {
+      console.error("Upload error:", error?.message);
+      if (error?.name === "ValidationError") {
+        return res.status(400).json({ error: error.message, details: error.errors });
+      }
       return res.status(500).json({ error: error?.message || "Upload failed" });
     }
   }
