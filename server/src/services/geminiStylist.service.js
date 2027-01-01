@@ -23,7 +23,7 @@ function safeJsonParse(text) {
 
 async function getStylistAdvice(outfits, context = {}) {
   if (!process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not defined");
-  const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY).getGenerativeModel({ model: "gemini-2.5-flash" });
+  const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY).getGenerativeModel({ model: "gemini-3.5-flash-lite" });
   const { occasion = "casual", weather = null } = context;
   const city = weather?.city || context.city || "Unknown";
   const temp = typeof weather?.temp === "number" ? weather.temp : null;
