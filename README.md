@@ -1,7 +1,7 @@
 # Wardrobe AI
 
 A full‑stack **AI wardrobe + outfit recommender**:
-- Upload clothing → stored in Cloudinary and saved to MongoDB.
+- Upload clothing → image stored in MongoDB.
 - A Python **Vision AI** service (CLIP) analyzes the image and returns category + dominant color + embedding.
 - The backend builds outfits using **color compatibility** + **cosine similarity** and adds a **weather + occasion** bonus.
 - A **Gemini stylist** ranks outfits and returns short “Best/Good/Pass” verdicts + tips.
@@ -24,7 +24,7 @@ A full‑stack **AI wardrobe + outfit recommender**:
 - **Node.js** (LTS recommended) + npm
 - **Python 3.10+**
 - A running **MongoDB** (local or MongoDB Atlas)
-- API keys (Cloudinary / OpenWeather / Gemini)
+- API keys (OpenWeather / Gemini)
 
 ### 1) Clone + install dependencies
 From the project root:
