@@ -24,7 +24,7 @@ A full‑stack **AI wardrobe + outfit recommender**:
 - **Node.js** (LTS recommended) + npm
 - **Python 3.10+**
 - A running **MongoDB** (local or MongoDB Atlas)
-- API keys (OpenWeather / Gemini)
+- API key (Gemini)
 
 ### 1) Clone + install dependencies
 From the project root:
@@ -85,7 +85,6 @@ PORT=3000
 MONGODB_URI=mongodb+srv://<user>:<pass>@<cluster>/<db>
 
 
-OPENWEATHER_API_KEY=xxxxx
 GEMINI_API_KEY=xxxxx
 
 JWT_SECRET=your_long_secret_here
