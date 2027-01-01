@@ -84,10 +84,6 @@ Create `server/.env` (or update it) with:
 PORT=3000
 MONGODB_URI=mongodb+srv://<user>:<pass>@<cluster>/<db>
 
-CLOUDINARY_CLOUD_NAME=xxxxx
-CLOUDINARY_API_KEY=xxxxx
-CLOUDINARY_API_SECRET=xxxxx
-CLOUDINARY_UPLOAD_PRESET=xxxxx
 
 OPENWEATHER_API_KEY=xxxxx
 GEMINI_API_KEY=xxxxx
@@ -96,6 +92,8 @@ JWT_SECRET=your_long_secret_here
 VISION_SERVICE_URL=http://127.0.0.1:8000
 CLIENT_URL=http://localhost:3001
 ```
+
+Uploaded images are stored in MongoDB and served from `/api/clothes/image/:id` — no image-storage account needed.
 
 `JWT_SECRET` and `MONGODB_URI` are required — there is no fallback secret and no seeded admin account. Sign up through the app to create your user.
 
